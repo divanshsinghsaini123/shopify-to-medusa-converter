@@ -39,7 +39,7 @@ class MedusaMapper:
             for index, image in enumerate(product.images, start=1):
 
                 product_images[
-                    f"Product Image {index} Url"
+                    f"Product Image {index}"
                 ] = image
 
             for variant in product.variants:
@@ -183,19 +183,6 @@ class MedusaMapper:
                 # --------------------------------------------------
 
                 row.update(product_images)
-
-                # --------------------------------------------------
-                # Variant Images
-                # --------------------------------------------------
-
-                for index, image in enumerate(
-                    variant.images,
-                    start=1
-                ):
-
-                    row[
-                        f"Variant Image {index} Url"
-                    ] = image
 
                 rows.append(row)
 

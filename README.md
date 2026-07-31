@@ -100,6 +100,19 @@ It asks for the input and output CSV paths, runs the tests, then performs the
 conversion only if the tests pass. Press Enter to use
 `products_export.csv` and `medusa_import.csv` as the defaults.
 
+On Windows PowerShell, use the native helper instead:
+
+```powershell
+.\run_converter.ps1
+```
+
+If PowerShell's execution policy blocks it, run it for the current session:
+
+```powershell
+Set-ExecutionPolicy -Scope Process Bypass
+.\run_converter.ps1
+```
+
 ### Images
 
 Medusa's CSV importer supports `Product Image 1`, `Product Image 2`, and so

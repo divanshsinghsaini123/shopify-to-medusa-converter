@@ -45,6 +45,10 @@ class ProductAggregator:
             return
         image_index = self._variant_image_indexes[variant.sku]
         image_index.setdefault(image, None)
+        # Medusa's CSV importer accepts product media only. Keep variant image
+        # URLs in the product gallery so they are imported and can be linked to
+        # variants later through the Admin or API.
+        self.add_product_image(image)
 
     def add_tags(self, tags):
         for tag in tags:
