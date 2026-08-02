@@ -18,6 +18,28 @@ class ConverterTests(unittest.TestCase):
             product.variants[0].images,
             ["https://example.test/ring.jpg"],
         )
+        self.assertEqual(
+            product.images,
+            ["https://example.test/ring.jpg"],
+        )
+
+    def test_mapper_uses_supported_product_image_columns_only(self):
+        product = Product(
+            handle="ring",
+            title="Ring",
+            images=["https://example.test/ring.jpg"],
+            variants=[Variant(
+                sku="RING-1",
+                price=999.0,
+                images=["https://example.test/ring.jpg"],
+            )],
+        )
+
+        row = MedusaMapper().convert([product])[0]
+
+        self.assertEqual(row["Product Image 1"], "https://example.test/ring.jpg")
+        self.assertNotIn("Product Image 1 Url", row)
+        self.assertFalse(any(key.startswith("Variant Image") for key in row))
 
     def test_duplicate_sku_is_rejected_during_aggregation(self):
         aggregator = ProductAggregator(Product(handle="ring"))
