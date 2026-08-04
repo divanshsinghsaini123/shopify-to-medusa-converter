@@ -100,6 +100,14 @@ It asks for the input and output CSV paths, runs the tests, then performs the
 conversion only if the tests pass. Press Enter to use
 `products_export.csv` and `medusa_import.csv` as the defaults.
 
+### Images
+
+Medusa's CSV importer supports `Product Image 1`, `Product Image 2`, and so
+on. It does not support `Variant Image` CSV columns. Shopify variant-image
+URLs are therefore included in the product's imported media gallery. If you
+need to associate those images with individual Medusa variants, do that after
+import through Medusa Admin or the API.
+
 ## Pipeline
 
 1. **Reader** — loads raw rows from the Shopify CSV
