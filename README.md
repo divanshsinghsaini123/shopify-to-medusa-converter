@@ -88,6 +88,18 @@ The suite verifies variant-image aggregation, parse-time duplicate SKU
 rejection, dynamic product-tag columns, Shopify/configured discountability,
 and default/custom Medusa price-column mappings.
 
+### Interactive conversion helper
+
+On Git Bash, WSL, or another Bash shell, run:
+
+```bash
+bash run_converter.sh
+```
+
+It asks for the input and output CSV paths, runs the tests, then performs the
+conversion only if the tests pass. Press Enter to use
+`products_export.csv` and `medusa_import.csv` as the defaults.
+
 ## Pipeline
 
 1. **Reader** — loads raw rows from the Shopify CSV
