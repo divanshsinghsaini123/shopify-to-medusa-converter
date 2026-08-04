@@ -135,6 +135,28 @@ class ConverterTests(unittest.TestCase):
         self.assertEqual(product.variants[0].options[0].name, "Color")
         self.assertEqual(product.variants[0].options[0].value, "green")
 
+    def test_duplicate_sku_across_products_is_rejected(self):
+        rows = [
+            {
+                "Handle": "first-product",
+                "Title": "First Product",
+                "Variant SKU": "SHARED-SKU",
+                "Variant Price": "100",
+            },
+            {
+                "Handle": "second-product",
+                "Title": "Second Product",
+                "Variant SKU": "SHARED-SKU",
+                "Variant Price": "200",
+            },
+        ]
+
+        with self.assertRaisesRegex(
+            ValueError,
+            "Duplicate variant SKUs detected across the Shopify export",
+        ):
+            ShopifyNormalizer().normalize(rows)
+
 
 if __name__ == "__main__":
     unittest.main()

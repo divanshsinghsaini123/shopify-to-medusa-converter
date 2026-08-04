@@ -20,6 +20,7 @@ class ShopifyNormalizer:
     def normalize(self, dataframe):
 
         aggregators = OrderedDict()
+        sku_occurrences = {}
         columns = list(dataframe.columns) if hasattr(dataframe, "columns") else (
             list(dataframe[0].keys()) if dataframe else []
         )
@@ -88,6 +89,11 @@ class ShopifyNormalizer:
                 )
 
             sku = self._get(row, "Variant SKU")
+
+            if sku:
+                sku_occurrences.setdefault(sku, []).append(
+                    (handle, row_number + 2)
+                )
 
             variant = aggregator.get_or_create_variant(
                 sku,
@@ -185,19 +191,22 @@ class ShopifyNormalizer:
             for warning in aggregator.warnings
         )
 
-        duplicates = [
-            (aggregator.product.handle, sku, row_number)
-            for aggregator in aggregators.values()
-            for sku, row_number in aggregator.duplicate_skus
-        ]
+        duplicates = {
+            sku: occurrences
+            for sku, occurrences in sku_occurrences.items()
+            if len(occurrences) > 1
+        }
 
         if duplicates:
             details = "; ".join(
-                f"{handle}: SKU '{sku}' (CSV row {row_number})"
-                for handle, sku, row_number in duplicates
+                f"SKU '{sku}' in " + ", ".join(
+                    f"{handle} (CSV row {row_number})"
+                    for handle, row_number in occurrences
+                )
+                for sku, occurrences in duplicates.items()
             )
             raise ValueError(
-                "Duplicate variant SKUs detected while parsing. "
+                "Duplicate variant SKUs detected across the Shopify export. "
                 "Each variant must have a unique SKU. "
                 + details
             )
