@@ -76,6 +76,10 @@ python shopify_to_medusa.py -i sample/shopify_export.csv -o sample/medusa_import
 The built-in mapping includes `USD → Variant Price USD`,
 `EUR → Variant Price EUR`, and `INR → Variant Price INR`.
 
+By default, Shopify tag names are skipped. Medusa's CSV importer expects
+`Product Tag *` values to be existing Medusa tag IDs, not tag names. Use
+`--include-tags` only if your input values are already valid Medusa tag IDs.
+
 ## Tests
 
 Run the regression suite with the Python standard library:

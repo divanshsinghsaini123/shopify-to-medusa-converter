@@ -58,7 +58,10 @@ class ConverterTests(unittest.TestCase):
             variants=[Variant(sku="RING-1", price=999.0)],
         )
 
-        row = MedusaMapper(currency="INR").convert([product])[0]
+        row = MedusaMapper(
+            currency="INR",
+            include_tags=True,
+        ).convert([product])[0]
 
         self.assertEqual(row["Product Tag 1"], "tag1")
         self.assertEqual(row["Product Tag 2"], "tag2")
@@ -66,6 +69,20 @@ class ConverterTests(unittest.TestCase):
         self.assertEqual(row["Product Discountable"], "FALSE")
         self.assertEqual(row["Variant Price INR"], 999.0)
         self.assertNotIn("Variant Price India [INR]", row)
+
+    def test_mapper_skips_shopify_tag_names_by_default(self):
+        product = Product(
+            handle="ring",
+            title="Ring",
+            tags=["pendant"],
+            variants=[Variant(sku="RING-1", price=999.0)],
+        )
+
+        mapper = MedusaMapper()
+        row = mapper.convert([product])[0]
+
+        self.assertNotIn("Product Tag 1", row)
+        self.assertEqual(len(mapper.warnings), 1)
 
     def test_custom_price_column_is_supported(self):
         product = Product(

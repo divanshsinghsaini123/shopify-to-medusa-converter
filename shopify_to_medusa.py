@@ -71,6 +71,12 @@ def parse_arguments():
     )
 
     parser.add_argument(
+        "--include-tags",
+        action="store_true",
+        help="Export tags only when Shopify tag values are existing Medusa tag IDs"
+    )
+
+    parser.add_argument(
         "--verbose",
         action="store_true"
     )
@@ -163,8 +169,10 @@ def main():
         mapper = MedusaMapper(
             currency=args.currency,
             price_columns=price_columns or None,
+            include_tags=args.include_tags,
         )
         medusa_rows = mapper.convert(products)
+        normalizer.warnings.extend(mapper.warnings)
 
         log.info("Exporting Medusa CSV...")
 

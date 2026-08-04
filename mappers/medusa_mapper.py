@@ -12,9 +12,11 @@ from utils.constants import PRICE_COLUMNS
 
 class MedusaMapper:
 
-    def __init__(self, currency="INR", price_columns=None):
+    def __init__(self, currency="INR", price_columns=None, include_tags=False):
 
         self.currency = currency.upper()
+        self.include_tags = include_tags
+        self.warnings = []
         self.price_columns = dict(PRICE_COLUMNS)
         self.price_columns.update({
             code.upper(): column
@@ -99,11 +101,17 @@ class MedusaMapper:
 
                 row["Product Type Id"] = ""
 
-                for index, tag in enumerate(product.tags, start=1):
-                    row[f"Product Tag {index}"] = tag
+                if self.include_tags:
+                    for index, tag in enumerate(product.tags, start=1):
+                        row[f"Product Tag {index}"] = tag
 
-                if not product.tags:
-                    row["Product Tag 1"] = ""
+                    if not product.tags:
+                        row["Product Tag 1"] = ""
+                elif product.tags:
+                    self.warnings.append(
+                        f"{product.handle}: skipped {len(product.tags)} Shopify "
+                        "tag(s); Medusa CSV requires existing tag IDs."
+                    )
 
                 row["Product Discountable"] = (
                     "TRUE" if product.discountable else "FALSE"
