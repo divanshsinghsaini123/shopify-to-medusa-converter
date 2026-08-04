@@ -65,6 +65,29 @@ python shopify_to_medusa.py --input shopify_export.csv --output medusa_import.cs
 python shopify_to_medusa.py -i sample/shopify_export.csv -o sample/medusa_import.csv --currency USD --verbose
 ```
 
+### Configuration
+
+- `--discountable` / `--no-discountable` sets the default product
+  discountability when the Shopify export has no `Product Discountable` or
+  `Discountable` column.
+- `--price-column CURRENCY=COLUMN` overrides a Medusa price-column name. For
+  example: `--price-column "AUD=Variant Price AUD"`.
+
+The built-in mapping includes `USD → Variant Price USD`,
+`EUR → Variant Price EUR`, and `INR → Variant Price INR`.
+
+## Tests
+
+Run the regression suite with the Python standard library:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+The suite verifies variant-image aggregation, parse-time duplicate SKU
+rejection, dynamic product-tag columns, Shopify/configured discountability,
+and default/custom Medusa price-column mappings.
+
 ## Pipeline
 
 1. **Reader** — loads raw rows from the Shopify CSV
