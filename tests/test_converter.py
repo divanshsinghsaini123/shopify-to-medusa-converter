@@ -23,8 +23,9 @@ class ConverterTests(unittest.TestCase):
         aggregator = ProductAggregator(Product(handle="ring"))
         aggregator.get_or_create_variant("RING-1")
 
-        with self.assertRaisesRegex(ValueError, "Duplicate SKU 'RING-1'"):
-            aggregator.get_or_create_variant("RING-1")
+        self.assertIsNone(aggregator.get_or_create_variant("RING-1", 7))
+        self.assertEqual(aggregator.duplicate_skus, [("RING-1", 7)])
+        self.assertEqual(len(aggregator.product.variants), 1)
 
     def test_mapper_writes_dynamic_tags_discountable_and_inr_price(self):
         product = Product(

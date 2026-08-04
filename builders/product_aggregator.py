@@ -15,8 +15,9 @@ class ProductAggregator:
         self._variant_image_indexes = {}
         self._tag_index = OrderedDict()
         self.warnings = []
+        self.duplicate_skus = []
 
-    def get_or_create_variant(self, sku):
+    def get_or_create_variant(self, sku, row_number=None):
         """Return a new variant for ``sku`` or fail on a duplicate SKU.
 
         Empty SKUs are left for validation because Shopify image-only rows are
@@ -26,9 +27,8 @@ class ProductAggregator:
             return None
 
         if sku in self._variant_index:
-            raise ValueError(
-                f"{self.product.handle}: Duplicate SKU '{sku}' while parsing."
-            )
+            self.duplicate_skus.append((sku, row_number))
+            return None
 
         variant = Variant(sku=sku)
         self._variant_index[sku] = variant

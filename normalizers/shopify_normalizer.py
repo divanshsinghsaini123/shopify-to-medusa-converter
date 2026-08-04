@@ -81,7 +81,10 @@ class ShopifyNormalizer:
 
             sku = self._get(row, "Variant SKU")
 
-            variant = aggregator.get_or_create_variant(sku)
+            variant = aggregator.get_or_create_variant(
+                sku,
+                row_number=row_number + 2,
+            )
 
             if variant:
 
@@ -171,6 +174,23 @@ class ShopifyNormalizer:
             for aggregator in aggregators.values()
             for warning in aggregator.warnings
         )
+
+        duplicates = [
+            (aggregator.product.handle, sku, row_number)
+            for aggregator in aggregators.values()
+            for sku, row_number in aggregator.duplicate_skus
+        ]
+
+        if duplicates:
+            details = "; ".join(
+                f"{handle}: SKU '{sku}' (CSV row {row_number})"
+                for handle, sku, row_number in duplicates
+            )
+            raise ValueError(
+                "Duplicate variant SKUs detected while parsing. "
+                "Each variant must have a unique SKU. "
+                + details
+            )
 
         return [
 
