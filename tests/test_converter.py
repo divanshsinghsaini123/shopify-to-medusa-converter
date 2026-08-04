@@ -1,0 +1,77 @@
+import unittest
+
+from builders.product_aggregator import ProductAggregator
+from mappers.medusa_mapper import MedusaMapper
+from models import Product, Variant
+from normalizers.shopify_normalizer import ShopifyNormalizer
+
+
+class ConverterTests(unittest.TestCase):
+    def test_variant_images_are_aggregated(self):
+        aggregator = ProductAggregator(Product(handle="ring"))
+        variant = aggregator.get_or_create_variant("RING-1")
+        aggregator.add_variant_image(variant, "https://example.test/ring.jpg")
+
+        product = aggregator.build()
+
+        self.assertEqual(
+            product.variants[0].images,
+            ["https://example.test/ring.jpg"],
+        )
+
+    def test_duplicate_sku_is_rejected_during_aggregation(self):
+        aggregator = ProductAggregator(Product(handle="ring"))
+        aggregator.get_or_create_variant("RING-1")
+
+        with self.assertRaisesRegex(ValueError, "Duplicate SKU 'RING-1'"):
+            aggregator.get_or_create_variant("RING-1")
+
+    def test_mapper_writes_dynamic_tags_discountable_and_inr_price(self):
+        product = Product(
+            handle="ring",
+            title="Ring",
+            tags=["tag1", "tag2", "tag3"],
+            discountable=False,
+            variants=[Variant(sku="RING-1", price=999.0)],
+        )
+
+        row = MedusaMapper(currency="INR").convert([product])[0]
+
+        self.assertEqual(row["Product Tag 1"], "tag1")
+        self.assertEqual(row["Product Tag 2"], "tag2")
+        self.assertEqual(row["Product Tag 3"], "tag3")
+        self.assertEqual(row["Product Discountable"], "FALSE")
+        self.assertEqual(row["Variant Price INR"], 999.0)
+        self.assertNotIn("Variant Price India [INR]", row)
+
+    def test_custom_price_column_is_supported(self):
+        product = Product(
+            handle="ring",
+            title="Ring",
+            variants=[Variant(sku="RING-1", price=10.0)],
+        )
+
+        row = MedusaMapper(
+            currency="AUD",
+            price_columns={"AUD": "Variant Price AUD"},
+        ).convert([product])[0]
+
+        self.assertEqual(row["Variant Price AUD"], 10.0)
+
+    def test_shopify_discountable_column_overrides_default(self):
+        rows = [{
+            "Handle": "ring",
+            "Title": "Ring",
+            "Published": "true",
+            "Product Discountable": "false",
+            "Variant SKU": "RING-1",
+            "Variant Price": "999",
+        }]
+
+        product = ShopifyNormalizer(default_discountable=True).normalize(rows)[0]
+
+        self.assertFalse(product.discountable)
+
+
+if __name__ == "__main__":
+    unittest.main()
