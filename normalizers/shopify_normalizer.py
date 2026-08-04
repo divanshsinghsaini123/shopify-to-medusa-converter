@@ -79,6 +79,14 @@ class ShopifyNormalizer:
             # Variant
             # --------------------------------------------------
 
+            # Shopify can place a product's option name only on an SKU-empty
+            # row, while variant rows contain only their option values.
+            for i in range(1, 4):
+                aggregator.register_option_name(
+                    i,
+                    self._get(row, f"Option{i} Name"),
+                )
+
             sku = self._get(row, "Variant SKU")
 
             variant = aggregator.get_or_create_variant(
@@ -152,7 +160,9 @@ class ShopifyNormalizer:
                         self._get(
                             row,
                             f"Option{i} Value"
-                        )
+                        ),
+
+                        i,
 
                     )
 

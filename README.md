@@ -121,6 +121,10 @@ URLs are therefore included in the product's imported media gallery. If you
 need to associate those images with individual Medusa variants, do that after
 import through Medusa Admin or the API.
 
+Shopify may write an option's name only on an SKU-empty product row and put
+the values on later variant rows. The converter carries those names forward,
+so Medusa receives a valid option name and value for every variant.
+
 ## Pipeline
 
 1. **Reader** — loads raw rows from the Shopify CSV

@@ -95,6 +95,29 @@ class ConverterTests(unittest.TestCase):
 
         self.assertFalse(product.discountable)
 
+    def test_option_name_from_sku_empty_row_is_applied_to_variants(self):
+        rows = [
+            {
+                "Handle": "caterpillar",
+                "Title": "Caterpillar",
+                "Option1 Name": "Color",
+                "Option1 Value": "blue",
+                "Variant SKU": "",
+            },
+            {
+                "Handle": "caterpillar",
+                "Variant SKU": "TENNIS-GREEN",
+                "Variant Price": "1999",
+                "Option1 Name": "",
+                "Option1 Value": "green",
+            },
+        ]
+
+        product = ShopifyNormalizer().normalize(rows)[0]
+
+        self.assertEqual(product.variants[0].options[0].name, "Color")
+        self.assertEqual(product.variants[0].options[0].value, "green")
+
 
 if __name__ == "__main__":
     unittest.main()

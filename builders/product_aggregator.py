@@ -14,6 +14,7 @@ class ProductAggregator:
         self._product_image_index = OrderedDict()
         self._variant_image_indexes = {}
         self._tag_index = OrderedDict()
+        self._option_names = {}
         self.warnings = []
         self.duplicate_skus = []
 
@@ -55,9 +56,26 @@ class ProductAggregator:
             if tag:
                 self._tag_index.setdefault(tag, None)
 
-    def add_option(self, variant, name, value):
-        if name and value:
-            variant.options.append(Option(name=name, value=value))
+    def register_option_name(self, position, name):
+        """Remember product-level Shopify option names from every CSV row."""
+        if name:
+            self._option_names[position] = name
+
+    def add_option(self, variant, name, value, position):
+        if not value:
+            return
+
+        option_name = name or self._option_names.get(position)
+        if not option_name:
+            option_name = f"Option {position}"
+            warning = (
+                f"{self.product.handle}: option {position} has value "
+                f"'{value}' but no name; using '{option_name}'."
+            )
+            if warning not in self.warnings:
+                self.warnings.append(warning)
+
+        variant.options.append(Option(name=option_name, value=value))
 
     def add_metadata(self, key, value):
         if value:
