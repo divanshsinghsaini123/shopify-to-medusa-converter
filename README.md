@@ -147,4 +147,10 @@ so Medusa receives a valid option name and value for every variant.
 
 ## Author
 
+
 Divansh Singh
+divanshsinghsaini123@gmail.com
+
+
+
+
